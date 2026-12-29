@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0d14"><title>VYBE Studio — Character Creator</title>
+<script>
+// Force HTTPS on the published GitHub Pages site.
+if (location.protocol === 'http:' && location.hostname === 'jordyn04ross-hue.github.io') {
+  location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+}
+</script>
+<style>
+:root{--bg:#090b12;--panel:#131824;--line:#293247;--muted:#a1aabd;--pink:#ff5d9e;--white:#f7f7fb}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--white);font:14px system-ui,-apple-system,Segoe UI,sans-serif}body{overflow:hidden}#app{height:100dvh;display:flex;flex-direction:column}.top{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 15px;background:#0c1019;border-bottom:1px solid var(--line);z-index:2}.logo{font-size:18px;font-weight:900;letter-spacing:3px}.logo i{color:var(--pink);font-style:normal}.tag{font-size:9px;color:var(--muted);letter-spacing:1.5px}.stage{position:relative;flex:1;min-height:0;background:radial-gradient(ellipse at 50% 40%,#3c3542,#1a1c29 48%,#090c14 85%)}canvas{width:100%;height:100%;display:block;touch-action:none}.tip{position:absolute;top:11px;left:11px;background:#080b13b8;border:1px solid #ffffff20;border-radius:12px;padding:8px 10px;font-size:10px;color:#dce0ea;backdrop-filter:blur(8px)}.tools{position:absolute;right:10px;top:10px;display:flex;gap:7px}.round{width:38px;height:38px;border-radius:50%;border:1px solid #ffffff35;background:#111725d9;color:white;font-size:16px}.bottom{flex:none;max-height:48dvh;overflow:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:17px 17px 0 0;padding:11px 12px calc(13px + env(safe-area-inset-bottom));overscroll-behavior:contain}.tabs{display:flex;gap:7px;overflow:auto;padding:0 0 10px;scrollbar-width:none}.tab{border:1px solid var(--line);border-radius:22px;background:#1a2231;color:#c7cede;padding:9px 13px;white-space:nowrap;font-weight:650}.tab.active{background:var(--pink);border-color:var(--pink);color:#1a0b12}.section{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:2px 0 9px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pick{background:#1a2231;color:white;border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:left;min-height:55px}.pick b{font-size:12px;display:block}.pick small{font-size:10px;color:var(--muted)}.pick.active{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}.swatches{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 13px}.sw{height:32px;width:32px;border-radius:50%;border:2px solid #ffffff45}.sw.active{outline:2px solid var(--pink);outline-offset:3px}.line{display:flex;justify-content:space-between;align-items:center;margin:12px 1px 6px}.line small{color:var(--muted)}input[type=range]{width:100%;accent-color:var(--pink)}.note{color:var(--muted);font-size:10px;margin-top:8px}
+@media(min-width:760px){#app{max-width:1100px;margin:auto}.stage{min-height:480px}.bottom{max-height:310px}.grid{grid-template-columns:repeat(5,1fr)}}
+</style></head>
+<body><div id="app">
+<header class="top"><div><div class="logo">VYBE<i>.</i></div><div class="tag">REALTIME CHARACTER STUDIO</div></div><div class="tag">MOBILE BUILD 02</div></header>
+<main class="stage" id="stage"><div class="tip">Drag to rotate · Pinch to zoom · Two fingers to pan</div><div class="tools"><button class="round" id="reset" title="Reset view">↺</button><button class="round" id="auto" title="Auto rotate">⟳</button></div></main>
+<section class="bottom"><nav class="tabs" id="tabs">
+<button class="tab active" data-tab="wardrobe">Wardrobe</button><button class="tab" data-tab="hair">Hair & face</button><button class="tab" data-tab="palette">Colors</button><button class="tab" data-tab="body">Body</button><button class="tab" data-tab="studio">Studio</button>
+</nav><div id="panel"></div></section></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const stage=document.querySelector('#stage'),panel=document.querySelector('#panel');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x171824);
+const camera=new THREE.PerspectiveCamera(33,1,.1,100);camera.position.set(0,2.05,7.4);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.appendChild(renderer.domElement);
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,1.55,0);orbit.enableDamping=true;orbit.dampingFactor=.06;orbit.minDistance=3.8;orbit.maxDistance=9;orbit.maxPolarAngle=Math.PI*.88;
+scene.add(new THREE.HemisphereLight(0xffe6dd,0x34394c,2.1));
+const key=new THREE.DirectionalLight(0xffdfcf,3.1);key.position.set(3.5,6,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+const rim=new THREE.DirectionalLight(0xb8c9ff,2.3);rim.position.set(-4,4,-4);scene.add(rim);
+const fill=new THREE.PointLight(0xff6ba4,18,9);fill.position.set(2,2.4,2);scene.add(fill);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(3.2,72),new THREE.MeshStandardMaterial({color:0x202231,roughness:.88}));floor.rotation.x=-Math.PI/2;floor.position.y=-.025;floor.receiveShadow=true;scene.add(floor);
+const root=new THREE.Group();scene.add(root);
+const makeMat=(c,r=.55,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+let skinColor=0xb8795b,hairColor=0x21120f,topColor=0x292638,bottomColor=0x202a3a,shoeColor=0x171923;
+const skin=makeMat(skinColor,.58),skinShade=makeMat(0xa9664f,.62),hairMat=makeMat(hairColor,.32),lipMat=makeMat(0x914052,.42),eyeMat=makeMat(0x261711,.28),white=makeMat(0xf4ece6,.35);
+function ell(parent,name,p,s,material,seg=40){const o=new THREE.Mesh(new THREE.SphereGeometry(1,seg,28),material);o.name=name;o.position.set(...p);o.scale.set(...s);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function tube(parent,name,a,b,r,material,r2=r){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r,d.length(),28,1),material);o.name=name;o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;parent.add(o);ell(parent,name+' joint',a,[r,r,r],material,24);ell(parent,name+' joint',b,[r2,r2,r2],material,24);return o}
+function lathe(parent,name,pts,material,segments=48){const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),segments);const o=new THREE.Mesh(g,material);o.name=name;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+const anatomy=new THREE.Group();root.add(anatomy);
+const body=ell(anatomy,'upper torso',[0,1.68,0],[.37,.57,.205],skin);
+ell(anatomy,'neck',[0,2.27,0],[.115,.2,.115],skin);
+ell(anatomy,'head',[0,2.67,0],[.305,.405,.275],skin);
+ell(anatomy,'jawline',[0,2.47,.035],[.245,.19,.235],skin);
+ell(anatomy,'nose bridge',[0,2.66,.255],[.045,.105,.052],skinShade);
+ell(anatomy,'nose tip',[0,2.59,.28],[.06,.04,.05],skin);
+for(const s of [-1,1]){
+ ell(anatomy,'ear',[s*.305,2.65,0],[.065,.105,.05],skin);
+ ell(anatomy,'eye white',[s*.12,2.72,.226],[.071,.041,.025],white);
+ ell(anatomy,'iris',[s*.12,2.72,.248],[.027,.029,.012],makeMat(0x563326,.25));
+ ell(anatomy,'pupil',[s*.12,2.72,.259],[.012,.017,.008],eyeMat);
+ ell(anatomy,'eyeliner',[s*.12,2.758,.24],[.08,.012,.02],hairMat);
+ ell(anatomy,'brow',[s*.12,2.81,.222],[.085,.016,.022],hairMat);
+ ell(anatomy,'cheek',[s*.19,2.55,.19],[.075,.045,.025],makeMat(0xb96f69,.75));
+}
+ell(anatomy,'upper lip',[0,2.475,.239],[.082,.022,.025],lipMat);
+ell(anatomy,'lower lip',[0,2.448,.24],[.074,.022,.024],makeMat(0xa94e60,.4));
+const hair=new THREE.Group();anatomy.add(hair);
+function buildHair(style='long',color=hairColor){hair.clear();const hm=makeMat(color,.3);ell(hair,'crown',[0,2.91,-.025],[.325,.235,.29],hm);ell(hair,'front sweep',[0,2.84,.19],[.29,.12,.13],hm);
+const count=style==='curly'?34:style==='bob'?13:18;
+for(let i=0;i<count;i++){const t=i/(count-1),x=(t-.5)*(style==='curly'?.64:.61);let y=style==='bob'?2.56:style==='curly'?2.57:2.48;let len=style==='bob'?.33:style==='curly'?.5:.65;let strand=ell(hair,'hair lock',[x,y,-.11],[style==='curly'?.065:.047,len*.72,.105],hm,24);strand.rotation.z=(t-.5)*-.24;if(style==='curly'){for(let j=0;j<3;j++)ell(hair,'curl',[x+Math.sin(i*2+j)*.035,y-.13*j,-.12],[.06,.065,.06],hm,18)}}
+if(style==='ponytail'){ell(hair,'ponytail',[.28,2.48,-.24],[.13,.48,.14],hm)}
+}
+buildHair();
+const hips=ell(anatomy,'hips',[0,1.13,0],[.39,.27,.235],skin);
+const legs=new THREE.Group();anatomy.add(legs);
+for(const s of [-1,1]){tube(legs,'thigh',[s*.19,1.05,0],[s*.2,.52,.005],.145,skin,.108);tube(legs,'lower leg',[s*.2,.52,.005],[s*.2,.12,.025],.105,skin,.072);ell(legs,'foot',[s*.2,.075,.1],[.12,.065,.22],skin)}
+const arms=new THREE.Group();anatomy.add(arms);
+for(const s of [-1,1]){tube(arms,'upper arm',[s*.36,2.04,0],[s*.52,1.62,.015],.105,skin,.083);tube(arms,'forearm',[s*.52,1.62,.015],[s*.5,1.22,.12],.083,skin,.062);ell(arms,'hand',[s*.5,1.14,.12],[.07,.12,.05],skin)}
+const clothes=new THREE.Group();root.add(clothes);
+let outfit='denim',hairStyle='long',height=1,hipWidth=1,shoulderWidth=1;
+function clearGroup(g){while(g.children.length){const o=g.children.pop();o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose()}}
+function garmentMesh(name,geometry,material,y){const o=new THREE.Mesh(geometry,material);o.name=name;o.position.y=y;o.castShadow=true;o.receiveShadow=true;clothes.add(o);return o}
+function makeWardrobe(){
+ clearGroup(clothes);const top=makeMat(topColor,.5),bottom=makeMat(bottomColor,.66),shoe=makeMat(shoeColor,.4);
+ const pants=()=>{ell(clothes,'tailored waistband',[0,1.19,0],[.395,.19,.244],bottom);for(const s of [-1,1]){tube(clothes,'trouser leg',[s*.195,1.12,0],[s*.2,.12,0],.145,bottom,.105);ell(clothes,'shoe',[s*.2,.07,.1],[.135,.075,.25],shoe)}};
+ const topShape=()=>{ell(clothes,'fitted top',[0,1.79,0],[.38,.37,.22],top);ell(clothes,'collar',[0,2.105,.005],[.17,.055,.16],top)};
+ if(outfit==='denim'){topShape();pants()}
+ if(outfit==='evening'){ell(clothes,'dress bodice',[0,1.82,0],[.38,.34,.22],top);const skirt=garmentMesh('flowing skirt',new THREE.CylinderGeometry(.42,.65,.78,56,2,true),top,1.32);skirt.material.side=THREE.DoubleSide;for(const s of [-1,1])ell(clothes,'heel',[s*.2,.09,.12],[.085,.09,.19],shoe)}
+ if(outfit==='street'){topShape();pants();ell(clothes,'overshirt',[0,1.91,-.025],[.405,.35,.235],makeMat(topColor,.72))}
+ if(outfit==='active'){ell(clothes,'sports top',[0,1.92,.005],[.355,.19,.215],top);ell(clothes,'leggings waist',[0,1.13,0],[.385,.27,.23],bottom);for(const s of [-1,1]){tube(clothes,'legging',[s*.19,.98,0],[s*.2,.12,0],.135,bottom,.1);ell(clothes,'trainer',[s*.2,.07,.1],[.14,.075,.23],shoe)}}
+ if(outfit==='mini'){ell(clothes,'mini dress',[0,1.68,0],[.39,.54,.22],top);ell(clothes,'boots',[0,.25,-.02],[.31,.25,.19],bottom)}
+ if(outfit==='swim'){ell(clothes,'swimsuit top',[0,1.92,.02],[.35,.19,.22],top);ell(clothes,'swimsuit bottom',[0,1.23,.03],[.34,.16,.22],top)}
+ if(outfit==='jacket'){topShape();pants();ell(clothes,'jacket body',[0,1.83,-.02],[.405,.4,.245],top);for(const s of [-1,1])tube(clothes,'jacket sleeve',[s*.37,2.02,0],[s*.51,1.62,.015],.115,top,.09)}
+}
+makeWardrobe();
+const palettes=[0x292638,0x101116,0xe9ded9,0x8d3158,0x31594f,0x637eb8,0xb58b4c,0x7c493c];
+const bottomPal=[0x202a3a,0x111319,0xece7e1,0x563d72,0x365c4a,0x82414b,0x98754b];
+function render(){
+document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));let h='';
+if(tab==='wardrobe')h='<div class="section">Outfit collection</div><div class="grid">'+[['Denim fit','denim','Top + jeans'],['Evening dress','evening','Going-out look'],['Street luxe','street','Layered outfit'],['Athleisure','active','Training set'],['Mini dress','mini','Dress + boots'],['Swimwear','swim','One-piece']].map(([a,b,c])=>`<button class="pick ${outfit===b?'active':''}" data-outfit="${b}"><b>${a}</b><small>${c}</small></button>`).join('')+'</div><div class="note">Choose a complete look, then customize its colors in the Colors tab.</div>';
+if(tab==='hair')h='<div class="section">Hair style</div><div class="grid">'+[['Long waves','long'],['Curly volume','curly'],['Sleek bob','bob'],['Ponytail','ponytail']].map(([a,b])=>`<button class="pick ${hairStyle===b?'active':''}" data-hair="${b}"><b>${a}</b></button>`).join('')+'</div><div class="section" style="margin-top:13px">Hair color</div><div class="swatches">'+[[0x21120f,'Espresso'],[0x4a261b,'Chocolate'],[0x8a4228,'Auburn'],[0xc49a58,'Honey blonde'],[0xdbc8a2,'Platinum'],[0x282f68,'Midnight blue']].map(([c,n])=>`<button class="sw" title="${n}" data-haircolor="${c}" style="background:#${c.toString(16).padStart(6,'0')}"></button>`).join('')+'</div><div class="section">Complexion</div><div class="swatches">'+[0x986047,0xb8795b,0xc98b6a,0xe0ad8d,0x704532].map(c=>`<button class="sw" data-skin="${c}" style="background:#${c.toString(16)}"></button>`).join('')+'</div>';
+if(tab==='palette')h='<div class="section">Top / dress color</div><div class="swatches">'+palettes.map(c=>`<button class="sw" data-top="${c}" style="background:#${c.toString(16)}"></button>`).join('')+'</div><div class="section">Bottom color</div><div class="swatches">'+bottomPal.map(c=>`<button class="sw" data-bottom="${c}" style="background:#${c.toString(16)}"></button>`).join('')+'</div><div class="section">Footwear color</div><div class="swatches">'+[0x171923,0xf2eee9,0x8d3158,0x9d7948].map(c=>`<button class="sw" data-shoe="${c}" style="background:#${c.toString(16)}"></button>`).join('')+'</div>';
+if(tab==='body')h='<div class="section">Proportion controls</div>'+[['height','Height',.88,1.12,1],['hips','Hip width',.84,1.2,1],['shoulders','Shoulder width',.84,1.18,1],['waist','Waist definition',.88,1.12,1]].map(([id,n,min,max,v])=>`<div class="line">${n}<small id="${id}val">${v.toFixed(2)}</small></div><input type="range" id="${id}" min="${min}" max="${max}" step=".01" value="${v}">`).join('')+'<div class="note">Sliders adjust the overall silhouette. These are artistic character controls.</div>';
+if(tab==='studio')h='<div class="section">Lighting & backdrop</div><div class="grid">'+[['Warm studio','warm'],['Rose glow','rose'],['Midnight','midnight'],['Cool editorial','cool']].map(([a,b])=>`<button class="pick" data-scene="${b}"><b>${a}</b></button>`).join('')+'</div><div class="section" style="margin-top:14px">Camera</div><div class="grid"><button class="pick" data-view="full"><b>Full body</b></button><button class="pick" data-view="portrait"><b>Portrait</b></button><button class="pick" data-view="side"><b>Side view</b></button></div>';
+panel.innerHTML=h;
+panel.querySelectorAll('[data-outfit]').forEach(b=>b.onclick=()=>{outfit=b.dataset.outfit;makeWardrobe();render()});
+panel.querySelectorAll('[data-hair]').forEach(b=>b.onclick=()=>{hairStyle=b.dataset.hair;buildHair(hairStyle,hairColor);render()});
+panel.querySelectorAll('[data-haircolor]').forEach(b=>b.onclick=()=>{hairColor=+b.dataset.haircolor;buildHair(hairStyle,hairColor)});
+panel.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{skinColor=+b.dataset.skin;const m=makeMat(skinColor,.58);anatomy.traverse(o=>{if(o.isMesh&&['upper torso','neck','head','jawline','ear','thigh','lower leg','hand','foot'].some(n=>o.name===n||o.name.includes(n)))o.material=m})});
+panel.querySelectorAll('[data-top]').forEach(b=>b.onclick=()=>{topColor=+b.dataset.top;makeWardrobe()});
+panel.querySelectorAll('[data-bottom]').forEach(b=>b.onclick=()=>{bottomColor=+b.dataset.bottom;makeWardrobe()});
+panel.querySelectorAll('[data-shoe]').forEach(b=>b.onclick=()=>{shoeColor=+b.dataset.shoe;makeWardrobe()});
+panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{let s=b.dataset.scene;scene.background=new THREE.Color(({warm:0x24202a,rose:0x392034,midnight:0x080d1b,cool:0x172634})[s]);fill.color.set(s==='rose'?0xff4d9c:s==='cool'?0x80bfff:0xff6ba4);key.color.set(s==='warm'?0xffd6b5:0xffdfcf)});
+panel.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{let v=b.dataset.view;if(v==='portrait'){camera.position.set(0,2.65,4.4);orbit.target.set(0,2.5,0)}else if(v==='side'){camera.position.set(5,2.1,0);orbit.target.set(0,1.5,0)}else{camera.position.set(0,2.05,7.4);orbit.target.set(0,1.55,0)}});
+['height','hips','shoulders','waist'].forEach(id=>{const el=panel.querySelector('#'+id);if(el)el.oninput=()=>{let v=+el.value;panel.querySelector('#'+id+'val').textContent=v.toFixed(2);if(id==='height')root.scale.y=v;if(id==='hips'){hips.scale.x=.39*v;legs.scale.x=.84+.16*v}if(id==='shoulders'){body.scale.x=v;arms.scale.x=v}if(id==='waist')body.scale.x=v}});
+}
+let tab='wardrobe';document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});render();
+document.querySelector('#reset').onclick=()=>{camera.position.set(0,2.05,7.4);orbit.target.set(0,1.55,0);root.rotation.y=0;root.scale.set(1,1,1);orbit.update()};
+let auto=false;document.querySelector('#auto').onclick=()=>{auto=!auto;document.querySelector('#auto').style.color=auto?'#ff5d9e':'white'};
+function resize(){let w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(stage);resize();
+function loop(){requestAnimationFrame(loop);if(auto)root.rotation.y+=.005;orbit.update();renderer.render(scene,camera)}loop();
+</script></body></html>
